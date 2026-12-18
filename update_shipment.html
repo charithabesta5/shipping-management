@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Update Shipment - Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-pencil"></i> Update Shipment Status</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <strong>Tracking Number:</strong> {{ shipment.tracking_number }}
+                </div>
+
+                <form action="{{ url_for('update_shipment', shipment_id=shipment.shipment_id) }}" method="POST">
+                    <div class="mb-3">
+                        <label for="status" class="form-label">Shipment Status *</label>
+                        <select class="form-select form-select-lg" id="status" name="status" required>
+                            <option value="pending" {% if shipment.status == 'pending' %}selected{% endif %}>
+                                Pending
+                            </option>
+                            <option value="confirmed" {% if shipment.status == 'confirmed' %}selected{% endif %}>
+                                Confirmed
+                            </option>
+                            <option value="picked_up" {% if shipment.status == 'picked_up' %}selected{% endif %}>
+                                Picked Up
+                            </option>
+                            <option value="in_transit" {% if shipment.status == 'in_transit' %}selected{% endif %}>
+                                In Transit
+                            </option>
+                            <option value="out_for_delivery" {% if shipment.status == 'out_for_delivery' %}selected{% endif %}>
+                                Out for Delivery
+                            </option>
+                            <option value="delivered" {% if shipment.status == 'delivered' %}selected{% endif %}>
+                                Delivered
+                            </option>
+                            <option value="cancelled" {% if shipment.status == 'cancelled' %}selected{% endif %}>
+                                Cancelled
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="location" class="form-label">Current Location *</label>
+                        <input type="text" class="form-control" id="location" name="location" 
+                               value="{{ shipment.current_location or '' }}" 
+                               placeholder="e.g., Chicago Distribution Center" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="remarks" class="form-label">Remarks / Notes</label>
+                        <textarea class="form-control" id="remarks" name="remarks" rows="3" 
+                                  placeholder="Add any additional information..."></textarea>
+                    </div>
+
+                    <hr>
+
+                    <h5 class="mb-3">Shipment Details</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <strong>Sender:</strong> {{ shipment.sender_name or 'N/A' }}
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <strong>Receiver:</strong> {{ shipment.receiver_name }}
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <strong>Origin:</strong> {{ shipment.origin }}
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <strong>Destination:</strong> {{ shipment.destination }}
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <strong>Weight:</strong> {{ shipment.weight }} kg
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <strong>Type:</strong> {{ shipment.shipment_type|upper }}
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{{ url_for('admin_shipments') }}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Update Shipment
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

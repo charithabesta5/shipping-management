@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Shipments - Admin{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-box-seam"></i> Manage All Shipments</h2>
+
+<div class="card shadow">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover" id="shipmentsTable">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Tracking Number</th>
+                        <th>Sender</th>
+                        <th>Receiver</th>
+                        <th>Route</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for shipment in shipments %}
+                    <tr>
+                        <td>{{ shipment.shipment_id }}</td>
+                        <td><strong class="text-primary">{{ shipment.tracking_number }}</strong></td>
+                        <td>
+                            {{ shipment.sender_name or 'N/A' }}<br>
+                            <small class="text-muted">{{ shipment.sender_email or '' }}</small>
+                        </td>
+                        <td>
+                            {{ shipment.receiver_name }}<br>
+                            <small class="text-muted">{{ shipment.receiver_phone }}</small>
+                        </td>
+                        <td>
+                            <small>
+                                <i class="bi bi-arrow-right-circle"></i> {{ shipment.origin }}<br>
+                                <i class="bi bi-geo-alt-fill"></i> {{ shipment.destination }}
+                            </small>
+                        </td>
+                        <td>
+                            <span class="badge 
+                                {% if shipment.shipment_type == 'overnight' %}bg-danger
+                                {% elif shipment.shipment_type == 'express' %}bg-warning
+                                {% else %}bg-secondary{% endif %}">
+                                {{ shipment.shipment_type|upper }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge 
+                                {% if shipment.status == 'delivered' %}bg-success
+                                {% elif shipment.status == 'in_transit' %}bg-primary
+                                {% elif shipment.status == 'cancelled' %}bg-danger
+                                {% else %}bg-warning{% endif %}">
+                                {{ shipment.status|replace('_', ' ')|upper }}
+                            </span>
+                        </td>
+                        <td>{{ shipment.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <a href="{{ url_for('update_shipment', shipment_id=shipment.shipment_id) }}" 
+                               class="btn btn-sm btn-primary mb-1">
+                                <i class="bi bi-pencil"></i> Update
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

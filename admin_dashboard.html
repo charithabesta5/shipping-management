@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Shipping Management System{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-speedometer2"></i> Admin Dashboard</h2>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Total Shipments</h5>
+                <h2>{{ stats.total_shipments }}</h2>
+                <i class="bi bi-box-seam position-absolute" style="font-size: 3rem; opacity: 0.2; right: 10px; top: 10px;"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">In Transit</h5>
+                <h2>{{ stats.in_transit }}</h2>
+                <i class="bi bi-truck position-absolute" style="font-size: 3rem; opacity: 0.2; right: 10px; top: 10px;"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Delivered</h5>
+                <h2>{{ stats.delivered }}</h2>
+                <i class="bi bi-check-circle position-absolute" style="font-size: 3rem; opacity: 0.2; right: 10px; top: 10px;"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title">Total Users</h5>
+                <h2>{{ stats.total_users }}</h2>
+                <i class="bi bi-people position-absolute" style="font-size: 3rem; opacity: 0.2; right: 10px; top: 10px;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Shipments</h5>
+    </div>
+    <div class="card-body">
+        {% if shipments %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Tracking #</th>
+                        <th>Sender</th>
+                        <th>Receiver</th>
+                        <th>Origin → Destination</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for shipment in shipments %}
+                    <tr>
+                        <td><strong>{{ shipment.tracking_number }}</strong></td>
+                        <td>{{ shipment.sender_name or 'N/A' }}</td>
+                        <td>{{ shipment.receiver_name }}</td>
+                        <td>{{ shipment.origin }} → {{ shipment.destination }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if shipment.status == 'delivered' %}bg-success
+                                {% elif shipment.status == 'in_transit' %}bg-primary
+                                {% elif shipment.status == 'cancelled' %}bg-danger
+                                {% else %}bg-warning{% endif %}">
+                                {{ shipment.status|replace('_', ' ')|upper }}
+                            </span>
+                        </td>
+                        <td>{{ shipment.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            <a href="{{ url_for('update_shipment', shipment_id=shipment.shipment_id) }}" 
+                               class="btn btn-sm btn-primary">
+                                <i class="bi bi-pencil"></i> Update
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="text-center mt-3">
+            <a href="{{ url_for('admin_shipments') }}" class="btn btn-outline-primary">
+                View All Shipments <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox display-1 text-muted"></i>
+            <p class="mt-3">No shipments available.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
